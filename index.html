@@ -312,12 +312,13 @@ document.getElementById('ladle').onclick = ladle;
 // --- keyboard: 1-9 drop ingredients, T tastes, D dumps, S gives it a good stir ---
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const n = parseInt(e.key, 10);
+  const key = e.key.toLowerCase(); // Caps Lock and Shift shouldn't stop the soup
+  const n = parseInt(key, 10);
   if (n >= 1 && n <= 9 && INGREDIENTS[n - 1]) drop(INGREDIENTS[n - 1]);
-  else if (e.key === 't') critique();
-  else if (e.key === 'd') document.getElementById('dump').click();
-  else if (e.key === 'l') ladle();
-  else if (e.key === 's') swirl = Math.min(0.15, swirl + 0.04);
+  else if (key === 't') critique();
+  else if (key === 'd') document.getElementById('dump').click();
+  else if (key === 'l') ladle();
+  else if (key === 's') swirl = Math.min(0.15, swirl + 0.04);
 });
 
 // --- menu name ---

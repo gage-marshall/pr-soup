@@ -107,6 +107,10 @@ const INGREDIENTS = [
   { e: '🧄', name: 'garlic',   color: [240, 235, 215] },
   { e: '🍄', name: 'mushroom', color: [140, 105, 80] },
   { e: '🧦', name: 'sock',     color: [90, 90, 200] },
+  { e: '🥔', name: 'potato',   color: [200, 170, 110] },
+  { e: '🐟', name: 'fish',     color: [150, 170, 190] },
+  { e: '🧀', name: 'cheese',   color: [250, 200, 70] },
+  { e: '🦆', name: 'duck',     color: [255, 220, 40] },
 ];
 const floating = []; // things in the pot
 const falling = [];  // things on their way to the pot
@@ -203,6 +207,9 @@ function critique() {
   let stars, line;
   if (n === 0) {
     stars = 1; line = pick(["Hot water. Bold. Minimalist. Wrong.", "I asked for soup and received a bath."]);
+  } else if (counts.duck) {
+    stars = counts.duck >= 2 ? 5 : 3;
+    line = counts.duck >= 2 ? "Two ducks. A duck party. Five stars, I am not a monster." : "There is a duck in here and it is looking at me.";
   } else if (socks && socks === n) {
     stars = 0; line = "This is just laundry.";
   } else if (socks >= 3) {

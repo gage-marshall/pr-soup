@@ -31,6 +31,7 @@
   <button id="taste">Taste</button>
   <button id="ladle" class="secondary">🥄 Fish one out</button>
   <button id="dump" class="secondary">Dump it out</button>
+  <button id="share" class="secondary">🔗 Share</button>
 </div>
 <p id="review"></p>
 <script>
@@ -334,6 +335,26 @@ function nameSoup() {
   const style = STYLE[added.length % STYLE.length];
   nameEl.textContent = `${adj} ${main} ${style}`;
 }
+
+// --- share: the recipe lives in the URL hash, e.g. #recipe=1.1.8 ---
+function recipeHash() {
+  return '#recipe=' + added.map(i => INGREDIENTS.indexOf(i)).join('.');
+}
+document.getElementById('share').onclick = async () => {
+  history.replaceState(null, '', recipeHash());
+  try {
+    await navigator.clipboard.writeText(location.href);
+    reviewEl.textContent = 'Recipe link copied. Inflict it on a friend.';
+  } catch {
+    reviewEl.textContent = 'Recipe saved in the address bar. Copy it yourself, chef.';
+  }
+};
+(function loadRecipe() {
+  const m = location.hash.match(/^#recipe=([\d.]+)$/);
+  if (!m) return;
+  m[1].split('.').map(Number).filter(n => INGREDIENTS[n]).slice(0, MAX_INGREDIENTS)
+    .forEach((n, k) => setTimeout(() => drop(INGREDIENTS[n]), k * 150));
+})();
 
 function frame() {
   swirl *= 0.985; // friction

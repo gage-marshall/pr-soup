@@ -201,7 +201,9 @@ const toCanvas = e => {
 cv.style.touchAction = 'none';
 cv.style.cursor = 'grab';
 cv.addEventListener('pointerdown', e => { stirring = true; last = toCanvas(e); cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
-cv.addEventListener('pointerup', () => { stirring = false; last = null; cv.style.cursor = 'grab'; });
+const stopStirring = () => { stirring = false; last = null; cv.style.cursor = 'grab'; };
+cv.addEventListener('pointerup', stopStirring);
+cv.addEventListener('pointercancel', stopStirring); // e.g. a touch interrupted by the OS
 cv.addEventListener('pointermove', e => {
   if (!stirring) return;
   const p = toCanvas(e);

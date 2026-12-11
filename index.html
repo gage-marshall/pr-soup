@@ -254,6 +254,29 @@ function critique() {
     stars = 4; line = pick(["Hearty. Honest. Would slurp again.", "Grandma would approve, with notes.", "Solid soup. Ship it."]);
   }
   reviewEl.innerHTML = `<span class="stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span>“${line}”`;
+  if (stars === 5) celebrate();
+}
+
+// --- confetti for a perfect soup ---
+const confetti = [];
+function celebrate() {
+  for (let i = 0; i < 120; i++) {
+    confetti.push({
+      x: POT.cx, y: POT.cy, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 3,
+      c: `hsl(${Math.random() * 360},90%,60%)`, life: 1, rot: Math.random() * 6,
+    });
+  }
+}
+function drawConfetti() {
+  for (let i = confetti.length - 1; i >= 0; i--) {
+    const p = confetti[i];
+    p.vy += 0.3; p.x += p.vx; p.y += p.vy; p.rot += 0.2; p.life -= 0.008;
+    if (p.life <= 0 || p.y > cv.height) { confetti.splice(i, 1); continue; }
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.globalAlpha = p.life; ctx.fillStyle = p.c;
+    ctx.fillRect(-4, -2, 8, 4);
+    ctx.restore();
+  }
 }
 document.getElementById('taste').onclick = critique;
 document.getElementById('dump').onclick = () => {
@@ -309,6 +332,7 @@ function frame() {
   drawIngredients();
   drawBubbles();
   drawSteam();
+  drawConfetti();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

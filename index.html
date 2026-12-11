@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR Soup</title>
+<style>
+  :root { --bg: #1d1a24; --fg: #f3ead8; --pot: #3a3a44; --rim: #55556a; --soup: #d98b3a; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  h1 { margin: 0 0 12px; font-weight: 700; letter-spacing: .02em; }
+  canvas { max-width: 100%; }
+</style>
+</head>
+<body>
+<h1>PR Soup</h1>
+<canvas id="pot" width="480" height="360"></canvas>
+<script>
+const cv = document.getElementById('pot');
+const ctx = cv.getContext('2d');
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const POT = { cx: 240, cy: 170, rx: 170, ry: 48, depth: 150 };
+
+function drawPot() {
+  const { cx, cy, rx, ry, depth } = POT;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  // body
+  ctx.fillStyle = css('--pot');
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, Math.PI, 0, true);
+  ctx.lineTo(cx + rx - 20, cy + depth);
+  ctx.ellipse(cx, cy + depth, rx - 20, ry * 0.6, 0, 0, Math.PI);
+  ctx.closePath();
+  ctx.fill();
+  // soup surface
+  ctx.fillStyle = css('--soup');
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx - 8, ry - 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // rim
+  ctx.strokeStyle = css('--rim');
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.stroke();
+}
+drawPot();
+</script>
+</body>
+</html>

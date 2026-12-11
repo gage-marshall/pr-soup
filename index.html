@@ -270,8 +270,10 @@ function critique() {
 
 // --- confetti for a perfect soup ---
 const confetti = [];
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function celebrate() {
-  for (let i = 0; i < 120; i++) {
+  const count = calm.matches ? 12 : 120; // a polite sprinkle instead of an explosion
+  for (let i = 0; i < count; i++) {
     confetti.push({
       x: POT.cx, y: POT.cy, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 3,
       c: `hsl(${Math.random() * 360},90%,60%)`, life: 1, rot: Math.random() * 6,

@@ -44,7 +44,37 @@ function drawPot() {
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   ctx.stroke();
 }
-drawPot();
+// --- bubbles ---
+const bubbles = [];
+function spawnBubble() {
+  const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.85;
+  bubbles.push({
+    x: POT.cx + Math.cos(a) * (POT.rx - 12) * r,
+    y: POT.cy + Math.sin(a) * (POT.ry - 10) * r,
+    r: 0, max: 3 + Math.random() * 6, grow: 0.08 + Math.random() * 0.12,
+  });
+}
+function drawBubbles() {
+  ctx.strokeStyle = 'rgba(255,255,255,.55)';
+  ctx.fillStyle = 'rgba(255,255,255,.12)';
+  ctx.lineWidth = 1.5;
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    b.r += b.grow;
+    if (b.r >= b.max) { bubbles.splice(i, 1); continue; } // pop
+    ctx.beginPath();
+    ctx.ellipse(b.x, b.y, b.r, b.r * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  }
+}
+
+function frame() {
+  if (Math.random() < 0.25) spawnBubble();
+  drawPot();
+  drawBubbles();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>

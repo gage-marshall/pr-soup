@@ -37,7 +37,7 @@ function drawPot() {
   ctx.closePath();
   ctx.fill();
   // soup surface
-  ctx.fillStyle = css('--soup');
+  ctx.fillStyle = soupColor();
   ctx.beginPath();
   ctx.ellipse(cx, cy, rx - 8, ry - 6, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -48,6 +48,21 @@ function drawPot() {
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   ctx.stroke();
 }
+// --- color: broth blends toward the average of everything added ---
+const BROTH = [217, 139, 58];
+let current = [...BROTH];
+function soupColor() {
+  let target = BROTH;
+  if (added.length) {
+    const sum = added.reduce((s, i) => s.map((v, k) => v + i.color[k]), [0, 0, 0]);
+    const avg = sum.map(v => v / added.length);
+    const w = Math.min(0.85, added.length * 0.15); // broth never fully disappears
+    target = BROTH.map((v, k) => v * (1 - w) + avg[k] * w);
+  }
+  current = current.map((v, k) => v + (target[k] - v) * 0.03); // ease
+  return `rgb(${current.map(Math.round).join(',')})`;
+}
+
 // --- bubbles ---
 const bubbles = [];
 function spawnBubble() {

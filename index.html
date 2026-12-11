@@ -163,12 +163,31 @@ cv.addEventListener('pointermove', e => {
   last = p;
 });
 
+// --- steam ---
+const steam = [];
+function drawSteam() {
+  if (Math.random() < 0.15) {
+    steam.push({ x: POT.cx + (Math.random() - 0.5) * POT.rx * 1.4, y: POT.cy - 10, life: 1, ph: Math.random() * 6 });
+  }
+  for (let i = steam.length - 1; i >= 0; i--) {
+    const s = steam[i];
+    s.life -= 0.006; s.y -= 0.6; s.ph += 0.04;
+    if (s.life <= 0) { steam.splice(i, 1); continue; }
+    const r = 10 + (1 - s.life) * 26;
+    ctx.fillStyle = `rgba(255,255,255,${0.07 * s.life})`;
+    ctx.beginPath();
+    ctx.arc(s.x + Math.sin(s.ph) * 10, s.y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function frame() {
   swirl *= 0.985; // friction
   if (Math.random() < 0.25 + Math.abs(swirl) * 3) spawnBubble();
   drawPot();
   drawIngredients();
   drawBubbles();
+  drawSteam();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

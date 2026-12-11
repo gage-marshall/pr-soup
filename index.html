@@ -40,6 +40,7 @@ const POT = { cx: 240, cy: 170, rx: 170, ry: 48, depth: 150 };
 function drawPot() {
   const { cx, cy, rx, ry, depth } = POT;
   ctx.clearRect(0, 0, cv.width, cv.height);
+  drawFlames();
   // body
   ctx.fillStyle = css('--pot');
   ctx.beginPath();
@@ -60,6 +61,26 @@ function drawPot() {
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   ctx.stroke();
 }
+// --- burner ---
+let flameT = 0;
+function drawFlames() {
+  flameT += 0.15;
+  const baseY = POT.cy + POT.depth + 6;
+  for (let i = -5; i <= 5; i++) {
+    const x = POT.cx + i * 22;
+    const h = 18 + Math.sin(flameT + i * 1.7) * 6 + Math.random() * 4;
+    const g = ctx.createLinearGradient(x, baseY + 10, x, baseY + 10 - h);
+    g.addColorStop(0, 'rgba(60,120,255,.9)');
+    g.addColorStop(0.5, 'rgba(255,150,40,.8)');
+    g.addColorStop(1, 'rgba(255,220,80,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x - 7, baseY + 10);
+    ctx.quadraticCurveTo(x, baseY + 10 - h * 1.4, x + 7, baseY + 10);
+    ctx.fill();
+  }
+}
+
 // --- color: broth blends toward the average of everything added ---
 const BROTH = [217, 139, 58];
 let current = [...BROTH];

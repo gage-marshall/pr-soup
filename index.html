@@ -24,8 +24,8 @@
 </head>
 <body>
 <h1>PR Soup</h1>
-<div id="name">Plain Hot Water</div>
-<canvas id="pot" width="480" height="400"></canvas>
+<div id="name" aria-live="polite">Plain Hot Water</div>
+<canvas id="pot" width="480" height="400" role="img" aria-label="A pot of soup on a burner"></canvas>
 <div id="shelf"></div>
 <div id="controls">
   <button id="taste">Taste</button>
@@ -33,7 +33,7 @@
   <button id="dump" class="secondary">Dump it out</button>
   <button id="share" class="secondary">🔗 Share</button>
 </div>
-<p id="review"></p>
+<p id="review" aria-live="polite"></p>
 <script>
 const cv = document.getElementById('pot');
 const ctx = cv.getContext('2d');
@@ -149,6 +149,7 @@ for (const ing of INGREDIENTS) {
   btn.textContent = ing.e;
   const idx = INGREDIENTS.indexOf(ing);
   btn.title = idx < 9 ? `${ing.name} (${idx + 1})` : ing.name;
+  btn.setAttribute('aria-label', `Add ${ing.name}`);
   btn.onclick = () => drop(ing);
   shelf.appendChild(btn);
 }

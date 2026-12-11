@@ -133,14 +133,39 @@ function drawIngredients() {
   ctx.font = '22px serif';
   for (const p of floating) {
     p.bob += 0.05;
+    p.a += swirl * (1.2 - p.r); // inner things spin faster
     const x = POT.cx + Math.cos(p.a) * (POT.rx - 30) * p.r;
     const y = POT.cy + Math.sin(p.a) * (POT.ry - 16) * p.r + Math.sin(p.bob) * 1.5;
     ctx.fillText(p.ing.e, x, y);
   }
 }
 
+// --- stirring: drag across the pot to swirl it ---
+let swirl = 0, last = null, stirring = false;
+const toCanvas = e => {
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
+};
+cv.style.touchAction = 'none';
+cv.style.cursor = 'grab';
+cv.addEventListener('pointerdown', e => { stirring = true; last = toCanvas(e); cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+cv.addEventListener('pointerup', () => { stirring = false; last = null; cv.style.cursor = 'grab'; });
+cv.addEventListener('pointermove', e => {
+  if (!stirring) return;
+  const p = toCanvas(e);
+  // angular velocity around the pot centre (y squashed to match the ellipse)
+  const a0 = Math.atan2((last.y - POT.cy) * POT.rx / POT.ry, last.x - POT.cx);
+  const a1 = Math.atan2((p.y - POT.cy) * POT.rx / POT.ry, p.x - POT.cx);
+  let d = a1 - a0;
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  swirl = Math.max(-0.15, Math.min(0.15, swirl + d * 0.3));
+  last = p;
+});
+
 function frame() {
-  if (Math.random() < 0.25) spawnBubble();
+  swirl *= 0.985; // friction
+  if (Math.random() < 0.25 + Math.abs(swirl) * 3) spawnBubble();
   drawPot();
   drawIngredients();
   drawBubbles();

@@ -13,12 +13,22 @@
   #shelf { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 480px; padding: 0 16px; margin-top: 8px; }
   #shelf button { font-size: 26px; background: #2a2633; border: 1px solid #443f52; border-radius: 10px; padding: 6px 10px; cursor: pointer; }
   #shelf button:hover { background: #393347; }
+  #controls { display: flex; gap: 8px; margin-top: 14px; }
+  #controls button { font: 600 15px system-ui, sans-serif; color: var(--fg); background: #6b3fa0; border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+  #controls button.secondary { background: #3a3547; }
+  #review { max-width: 440px; min-height: 3.2em; margin: 12px 16px 0; text-align: center; font-style: italic; line-height: 1.4; }
+  #review .stars { font-style: normal; display: block; font-size: 20px; letter-spacing: 2px; }
 </style>
 </head>
 <body>
 <h1>PR Soup</h1>
 <canvas id="pot" width="480" height="360"></canvas>
 <div id="shelf"></div>
+<div id="controls">
+  <button id="taste">Taste</button>
+  <button id="dump" class="secondary">Dump it out</button>
+</div>
+<p id="review"></p>
 <script>
 const cv = document.getElementById('pot');
 const ctx = cv.getContext('2d');
@@ -180,6 +190,43 @@ function drawSteam() {
     ctx.fill();
   }
 }
+
+// --- the critic ---
+const reviewEl = document.getElementById('review');
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function critique() {
+  const n = added.length;
+  const counts = {};
+  for (const i of added) counts[i.name] = (counts[i.name] || 0) + 1;
+  const kinds = Object.keys(counts).length;
+  const socks = counts.sock || 0, chili = counts.chili || 0;
+  let stars, line;
+  if (n === 0) {
+    stars = 1; line = pick(["Hot water. Bold. Minimalist. Wrong.", "I asked for soup and received a bath."]);
+  } else if (socks && socks === n) {
+    stars = 0; line = "This is just laundry.";
+  } else if (socks >= 3) {
+    stars = 1; line = `I counted ${socks} socks. I stopped counting.`;
+  } else if (socks) {
+    stars = 2; line = pick(["Lovely depth of flavour, then a sock.", "Notes of tomato, cotton, and regret."]);
+  } else if (chili >= 3) {
+    stars = 3; line = "I can no longer feel my face, which is a five-star experience for my face.";
+  } else if (kinds >= 5) {
+    stars = 5; line = pick(["A triumph. A symphony. A pot.", "I wept. Partly the onion. Mostly the soup."]);
+  } else if (n === 1) {
+    stars = 2; line = `It is ${Object.keys(counts)[0]} in water. Commit to the bit.`;
+  } else if (Math.abs(swirl) < 0.005 && n > 2) {
+    stars = 3; line = "Decent, but nobody stirred this. I can tell.";
+  } else {
+    stars = 4; line = pick(["Hearty. Honest. Would slurp again.", "Grandma would approve, with notes.", "Solid soup. Ship it."]);
+  }
+  reviewEl.innerHTML = `<span class="stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span>“${line}”`;
+}
+document.getElementById('taste').onclick = critique;
+document.getElementById('dump').onclick = () => {
+  floating.length = 0; added.length = 0; swirl = 0;
+  reviewEl.textContent = '';
+};
 
 function frame() {
   swirl *= 0.985; // friction
